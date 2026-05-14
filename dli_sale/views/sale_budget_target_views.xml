@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List View -->
+    <record model="ir.ui.view" id="view_sale_budget_target_tree">
+        <field name="name">sale.budget.target.list</field>
+        <field name="model">sale.budget.target</field>
+        <field name="arch" type="xml">
+            <list multi_edit="1">
+                <field name="partner_id"/>
+                <field name="year"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="user_id" optional="hide" widget="many2one_avatar_user"/>
+                <field name="sales_total" sum="Total" optional="show"/>
+                <field name="cost_total" sum="Total" optional="show"/>
+                <field name="profit_total" sum="Total" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'confirmed'"
+                       decoration-info="state == 'draft'"
+                       decoration-muted="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record model="ir.ui.view" id="view_sale_budget_target_form">
+        <field name="name">sale.budget.target.form</field>
+        <field name="model">sale.budget.target</field>
+        <field name="arch" type="xml">
+            <form string="Budget Target">
+                <header>
+                    <button string="Confirm" name="action_confirm"
+                            type="object" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button string="Reset to Draft" name="action_draft"
+                            type="object"
+                            invisible="state == 'draft'"/>
+                    <button string="Done" name="action_done"
+                            type="object"
+                            invisible="state != 'confirmed'"/>
+                    <button string="Cancel" name="action_cancel"
+                            type="object"
+                            invisible="state not in ('draft', 'confirmed')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirmed,done"/>
+                </header>
+                <sheet>
+
+                <div class="oe_title">
+                        <label for="partner_id"/>
+                        <h1><field name="partner_id" readonly="state != 'draft'"
+                                  placeholder="Select a customer..."/></h1>
+                        <label for="year" class="oe_edit_only"/>
+                        <h2><field name="year" readonly="state != 'draft'"/></h2>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="user_id" readonly="state != 'draft'"
+                                   widget="many2one_avatar" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="profit_total" widget="monetary"/>
+                            <field name="note" placeholder="Add any notes..."/>
+                            <field name="company_id" groups="base.group_multi_company"
+                                   options="{'no_create': True}"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <!-- ========== TARGET SALES PAGE ========== -->
+                        <page string="Target Sales" name="page_sales">
+                            <group string="Target Sales per Month">
+                                <group col="6" colspan="2">
+                                    <field name="sales_m1" string="Jan"/>
+                                    <field name="sales_m2" string="Feb"/>
+                                    <field name="sales_m3" string="Mar"/>
+                                    <field name="sales_m4" string="Apr"/>
+                                    <field name="sales_m5" string="May"/>
+                                    <field name="sales_m6" string="Jun"/>
+                                </group>
+                                <group col="6" colspan="2">
+                                    <field name="sales_m7" string="Jul"/>
+                                    <field name="sales_m8" string="Aug"/>
+                                    <field name="sales_m9" string="Sep"/>
+                                    <field name="sales_m10" string="Oct"/>
+                                    <field name="sales_m11" string="Nov"/>
+                                    <field name="sales_m12" string="Dec"/>
+                                </group>
+                            </group>
+                            <group colspan="2">
+                                <field name="sales_total" widget="monetary"
+                                       class="oe_read_only fw-bold"/>
+                            </group>
+                        </page>
+
+                        <!-- ========== TARGET COST PAGE ========== -->
+                        <page string="Target Cost" name="page_cost">
+                            <group string="Target Cost per Month">
+                                <group col="6" colspan="2">
+                                    <field name="cost_m1" string="Jan"/>
+                                    <field name="cost_m2" string="Feb"/>
+                                    <field name="cost_m3" string="Mar"/>
+                                    <field name="cost_m4" string="Apr"/>
+                                    <field name="cost_m5" string="May"/>
+                                    <field name="cost_m6" string="Jun"/>
+                                </group>
+                                <group col="6" colspan="2">
+                                    <field name="cost_m7" string="Jul"/>
+                                    <field name="cost_m8" string="Aug"/>
+                                    <field name="cost_m9" string="Sep"/>
+                                    <field name="cost_m10" string="Oct"/>
+                                    <field name="cost_m11" string="Nov"/>
+                                    <field name="cost_m12" string="Dec"/>
+                                </group>
+                            </group>
+                            <group colspan="2">
+                                <field name="cost_total" widget="monetary"
+                                       class="oe_read_only fw-bold"/>
+                            </group>
+                        </page>
+                    </notebook>
+                    <chatter/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_sale_budget_target_search" model="ir.ui.view">
+        <field name="name">sale.budget.target.search</field>
+        <field name="model">sale.budget.target</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id" string="Customer"/>
+                <field name="year"/>
+                <field name="user_id" string="Responsible"/>
+                <separator/>
+                <filter string="Draft" name="state_draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Confirmed" name="state_confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter string="Done" name="state_done" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="Customer" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Year" name="group_year" context="{'group_by': 'year'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Pivot View -->
+    <record model="ir.ui.view" id="view_sale_budget_target_pivot">
+        <field name="name">sale.budget.target.pivot</field>
+        <field name="model">sale.budget.target</field>
+        <field name="arch" type="xml">
+            <pivot string="Budget Targets">
+                <field name="partner_id" type="row"/>
+                <field name="year" type="col"/>
+                <field name="sales_total" type="measure"/>
+                <field name="cost_total" type="measure"/>
+                <field name="profit_total" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Action Window -->
+    <record model="ir.actions.act_window" id="act_sale_budget_target">
+        <field name="name">Budget Targets</field>
+        <field name="res_model">sale.budget.target</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="search_view_id" ref="view_sale_budget_target_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new budget target.
+            </p>
+            <p>
+                Set monthly sales and cost targets per customer.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu Items -->
+    <menuitem id="menu_sale_budget_target_main"
+              name="Budget Targets"
+              parent="sale.sale_order_menu"
+              action="act_sale_budget_target"
+              sequence="30"/>
+
+</odoo>
