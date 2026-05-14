@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Menu isolation: Quotations menu must never show confirmed Sales Orders. -->
+    <record id="sale.action_quotations_with_onboarding" model="ir.actions.act_window">
+        <field name="domain">[('state', '!=', 'sale')]</field>
+    </record>
+
+    <!-- Menu isolation: Orders menu must only show confirmed Sales Orders. -->
+    <record id="sale.action_orders" model="ir.actions.act_window">
+        <field name="domain">[('state', '=', 'sale')]</field>
+    </record>
+
+    <!-- Add Create Order button on quotation onboarding list view. -->
+    <record id="view_quotation_tree_with_onboarding_inherit_create_order" model="ir.ui.view">
+        <field name="name">sale.order.list.onboarding.inherit.create.order.dli</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_quotation_tree_with_onboarding"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='%(sale.action_view_sale_advance_payment_inv)d']" position="replace"/>
+            <xpath expr="//header" position="inside">
+                <button
+                    string="Create Order"
+                    name="action_confirm"
+                    type="object"
+                    class="btn-secondary"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Server Action: Create SO from Quotation Sources (list view action) -->
+    <record id="action_sale_order_quotation_source" model="ir.actions.server">
+        <field name="name">Create SO from Quotation Sources</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_create_so_from_quotation_sources()</field>
+    </record>
+
+    <!-- Server Action: Close Expired Quotations (list view action) -->
+    <record id="action_sale_order_close_expired" model="ir.actions.server">
+        <field name="name">Close Expired Quotations</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_close_expired()</field>
+    </record>
+
+    <!-- Extend sale order form: smart button for source quotations -->
+    <record id="sale_order_form_inherit_dli" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.dli</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_confirm']" position="attributes">
+                <attribute name="invisible">state != 'sent' or is_expired</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_confirm'][not(@id='action_confirm')]" position="attributes">
+                <attribute name="invisible">state != 'draft' or is_expired</attribute>
+            </xpath>
+            <xpath expr="//field[@name='tag_ids']" position="after">
+                <field name="is_isolate"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_source_quotations"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-files-o"
+                    invisible="quotation_source_order_count == 0">
+                    <field name="quotation_source_order_count" widget="statinfo" string="Source Quotations"/>
+                </button>
+                <button name="action_view_generated_sales_orders"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-shopping-cart"
+                    invisible="generated_sale_order_count == 0">
+                    <field name="generated_sale_order_count" widget="statinfo" string="Sales Orders"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

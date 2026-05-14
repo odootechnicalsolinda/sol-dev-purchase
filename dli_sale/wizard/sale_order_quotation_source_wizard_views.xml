@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="sale_order_quotation_source_wizard_form" model="ir.ui.view">
+        <field name="name">sale.order.quotation.source.wizard.form</field>
+        <field name="model">sale.order.quotation.source.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Create Sales Order from Quotation Sources">
+                <group>
+                    <field name="partner_id"/>
+                    <field name="order_ids" widget="many2many_tags"/>
+                </group>
+                <separator string="Summary"/>
+                <group>
+                    <field name="quotation_source_note" widget="text" readonly="1" nolabel="1" colspan="2"/>
+                </group>
+                <footer>
+                    <button name="action_create_sales_order" string="Create Sales Order" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>
