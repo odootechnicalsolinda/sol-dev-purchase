@@ -1,2 +1,4 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_dli_hr_custom_dli_hr_custom,dli_hr_custom.dli_hr_custom,model_dli_hr_custom_dli_hr_custom,base.group_user,1,1,1,1
+access_dli_hr_custom_hr_site_location_user,dli_hr_custom.hr_site_location user,model_hr_site_location,base.group_user,1,1,1,1
+access_dli_hr_custom_hr_overtime_report_user,dli_hr_custom.hr_overtime_report user,model_hr_overtime_report,base.group_user,1,1,1,1
+access_dli_hr_custom_hr_overtime_report_line_user,dli_hr_custom.hr_overtime_report_line user,model_hr_overtime_report_line,base.group_user,1,1,1,1

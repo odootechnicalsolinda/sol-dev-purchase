@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="hr_overtime_report_line_view_list" model="ir.ui.view">
+        <field name="name">hr.overtime.report.line.view.list</field>
+        <field name="model">hr.overtime.report.line</field>
+        <field name="arch" type="xml">
+            <list string="HR Overtime Report Line" editable="bottom">
+                <field name="item"/>
+                <field name="shift"/>
+                <field name="shift_price"/>
+                <field name="daytime"/>
+                <field name="daytime_price"/>
+                <field name="warehouse"/>
+                <field name="amount" sum="Total Amount"/>
+            </list>
+        </field>
+    </record>
+
+</odoo>
