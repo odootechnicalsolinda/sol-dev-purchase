@@ -1,26 +1,26 @@
 # -*- coding: utf-8 -*-
 {
-    'name': "dli_hr_custom",
+    'name': "HR Custom (DLI)",
 
     'summary': """
-        Short (1 phrase/line) summary of the module's purpose, used as
-        subtitle on modules listing or apps.openerp.com""",
+        HR Custom Module overtime
+        PT. Dia Logistics Indonesia""",
 
     'description': """
-        Long description of module's purpose
+        HR Custom Module overtime PT. Dia Logistics Indonesia
     """,
 
-    'author': "My Company",
-    'website': "https://www.yourcompany.com",
+    'author': "PT. Dia Logistics Indonesia",
+    'website': "https://www.mclc.co.jp/english/corporate/overseas_group/indonesia/index.html",
 
     # Categories can be used to filter modules in modules listing
-    # Check https://github.com/odoo/odoo/blob/16.0/odoo/addons/base/data/ir_module_category_data.xml
+    # Check https://github.com/odoo/odoo/blob/19.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
-    'category': 'Uncategorized',
+    'category': 'Human Resources/Overtime',
     'version': '0.1',
 
     # any module necessary for this one to work correctly
-    'depends': ['base'],
+    'depends': ['base', 'hr_attendance', 'hr_payroll_account'],
 
     # always loaded
     'data': [
@@ -32,4 +32,6 @@
     'demo': [
         'demo/demo.xml',
     ],
+
+    'license': "LGPL-3",
 }
