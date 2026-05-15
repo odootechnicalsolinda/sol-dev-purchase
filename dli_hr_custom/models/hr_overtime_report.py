@@ -5,7 +5,7 @@ class HrOvertimeReport(models.Model):
     _name = 'hr.overtime.report'
     _description = 'HR Overtime Report'
 
-    name = fields.Char(string='Reference', default='New', copy=False, readonly=True)
+    name = fields.Char(string='Name', default='New', copy=False) #, readonly=False
     month = fields.Selection([
         ('01', 'January'), ('02', 'February'), ('03', 'March'),
         ('04', 'April'), ('05', 'May'), ('06', 'June'),
@@ -14,7 +14,7 @@ class HrOvertimeReport(models.Model):
     ], string='Month', required=True)
 
     site_id = fields.Many2one('hr.site.location', string='Site', required=True) # Buat master site terpisah
-    customer_id = fields.Many2one('res.partner', string='Customer', required=True)
+    partner_id = fields.Many2one('res.partner', string='Customer', required=True)
     line_ids = fields.One2many('hr.overtime.report.line', 'report_id', string='Overtime Lines')
 
     total_amount = fields.Float(string='Total', compute='_compute_totals', store=True)
