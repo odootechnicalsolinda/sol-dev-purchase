@@ -39,4 +39,42 @@ class HrOvertimeReport(models.Model):
 
     def action_create_invoice(self):
         # Logika pembuatan vendor bill atau customer invoice (account.move)
-        pass
+
+        self.ensure_one()
+
+        # Menyiapkan baris invoice (invoice lines)
+        invoice_lines = []
+
+        # 1. Tambahkan baris dari detail overtime
+        for line in self.line_ids:
+            invoice_lines.append((0, 0, {
+                'name': f"Overtime: {line.item} - {line.warehouse}",
+                'quantity': 1,
+                'price_unit': line.amount,
+            }))
+
+        # 2. Tambahkan baris untuk Admin Fee
+        invoice_lines.append((0, 0, {
+            'name': 'Administration Fee (12.5%)',
+            'quantity': 1,
+            'price_unit': self.admin_fee,
+        }))
+
+        # Membuat record invoice (account.move)
+        invoice = self.env['account.move'].create({
+            'move_type': 'out_invoice', # Customer Invoice
+            'partner_id': self.customer_id.id,
+            'invoice_date': fields.Date.today(),
+            'invoice_line_ids': invoice_lines,
+            # Field custom jika ingin mencatat referensi balik
+            'narration': f"Overtime Report for Month: {self.month}",
+        })
+
+        # Return action untuk membuka invoice yang baru dibuat
+        return {
+            'name': 'Customer Invoice',
+            'view_mode': 'form',
+            'res_model': 'account.move',
+            'res_id': invoice.id,
+            'type': 'ir.actions.act_window',
+        }
