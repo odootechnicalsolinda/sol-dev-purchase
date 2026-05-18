@@ -5,6 +5,12 @@ class HrOvertimeReport(models.Model):
     _name = 'hr.overtime.report'
     _description = 'HR Overtime Report'
 
+    def _default_admin_fee(self):
+        """ Set default admin fee.
+        """
+        admin_fee_id = self.env["hr.administration.fee"].search([], limit=1)
+        return admin_fee_id.id if admin_fee_id else False
+
     name = fields.Char(string='Name', default='New', copy=False) #, readonly=False
     month = fields.Selection([
         ('01', 'January'), ('02', 'February'), ('03', 'March'),
@@ -19,8 +25,12 @@ class HrOvertimeReport(models.Model):
 
     show_daytime_fields = fields.Boolean('Show Daytime Fields', related='site_id.must_fill_daytime')
 
+    fee_id = fields.Many2one('hr.administration.fee', string='Administration Fee', default=_default_admin_fee)
+    fee_name = fields.Char('Fee Name', related='fee_id.name')
+    fee_value = fields.Float('Fee Value', related='fee_id.value')
+
     total_amount = fields.Float(string='Total', compute='_compute_totals', store=True)
-    admin_fee = fields.Float(string='Administration Fee (12.5%)', compute='_compute_totals', store=True)
+    admin_fee = fields.Float(string='Administration Fee', compute='_compute_totals', store=True)
     total_paid = fields.Float(string='Paid', compute='_compute_totals', store=True)
 
     state = fields.Selection([
@@ -28,12 +38,12 @@ class HrOvertimeReport(models.Model):
         ('approved', 'Approved')
     ], default='draft', string='Status')
 
-    @api.depends('line_ids.amount')
+    @api.depends('fee_id', 'fee_value', 'line_ids.amount')
     def _compute_totals(self):
         for reg in self:
             total = sum(line.amount for line in reg.line_ids)
             reg.total_amount = total
-            reg.admin_fee = total * 0.125
+            reg.admin_fee = total * reg.fee_value/100
             reg.total_paid = total + reg.admin_fee
 
     def action_approve(self):

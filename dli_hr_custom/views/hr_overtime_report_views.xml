@@ -37,6 +37,7 @@
                         <group>
                             <field name="month" required="True"/>
                             <field name="partner_id" widget="selection" required="True"/>
+                            <field name="fee_id" widget="selection" required="True"/>
                         </group>
                     </group>
                     <notebook>
@@ -44,7 +45,10 @@
                             <field name="line_ids"/>
                             <group class="oe_subtotal_footer oe_right">
                                 <field name="total_amount"/>
-                                <field name="admin_fee"/>
+                                <div class="oe_inline" invisible="not fee_id">
+                                    <field nolabel="1" name="fee_name" invisible="not fee_id"/>
+                                </div>
+                                <field nolabel="1" name="admin_fee" invisible="not fee_id"/>
                                 <div class="oe_subtotal_footer_separator oe_inline">
                                     <label for="total_paid"/>
                                 </div>
