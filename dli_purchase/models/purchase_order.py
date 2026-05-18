@@ -283,6 +283,9 @@ class PurchaseOrder(models.Model):
                 "is_isolate": False,
                 "validity_date": False,
                 "rfq_source_order_ids": [fields.Command.set(base_order.ids)],
+                "po_source_order_ids": False,
+                "generated_rfq_ids": False,
+                "generated_purchase_order_ids": False,
             })
         else:
             new_order = self.env["purchase.order"].create(sources._prepare_purchase_order_from_sources_vals())
@@ -383,6 +386,9 @@ class PurchaseOrder(models.Model):
                 "is_isolate": True,
                 "validity_date": False,
                 "po_source_order_ids": [fields.Command.set(base_order.ids)],
+                "rfq_source_order_ids": False,
+                "generated_purchase_order_ids": False,
+                "generated_rfq_ids": False,
             })
         else:
             new_rfq = self.env["purchase.order"].create(sources._prepare_rfq_from_sources_vals())
