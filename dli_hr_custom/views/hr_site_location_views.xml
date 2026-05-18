@@ -1,5 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="hr_site_location_view_list" model="ir.ui.view">
+        <field name="name">hr.site.location.view.list</field>
+        <field name="model">hr.site.location</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code" column_invisible="False"/>
+                <field name="name"/>
+                <field name="must_fill_daytime"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="hr_site_location_view_form" model="ir.ui.view">
+        <field name="name">hr.site.location.view.form</field>
+        <field name="model">hr.site.location</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="code" invisible="False" required="True"/>
+                        <field name="name" required="True"/>
+                        <field name="must_fill_daytime" required="True"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
 
     <record id="hr_site_location_action" model="ir.actions.act_window">
         <field name="name">Site Location</field>

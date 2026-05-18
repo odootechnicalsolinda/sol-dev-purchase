@@ -7,3 +7,4 @@ class HrSiteLocation(models.Model):
 
     code = fields.Char('Code')
     name = fields.Char('Name')
+    must_fill_daytime = fields.Boolean('Must Fill Daytime?')
