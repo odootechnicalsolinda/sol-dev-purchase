@@ -6,7 +6,9 @@
         <field name="model">hr.overtime.report.line</field>
         <field name="arch" type="xml">
             <list string="HR Overtime Report Line" editable="bottom">
-                <field name="item" required="True"/>
+                <!-- <field name="item" required="True"/> -->
+                <field name="product_id" widget="selection" required="True"/>
+                <field name="product_tmpl_id" widget="selection" column_invisible="True"/>
                 <field name="shift"/>
                 <field name="shift_price"/>
                 <field name="daytime"/>

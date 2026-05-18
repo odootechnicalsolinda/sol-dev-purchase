@@ -7,7 +7,10 @@ class HrOvertimeReportLine(models.Model):
 
 
     report_id = fields.Many2one('hr.overtime.report', ondelete='cascade')
-    item = fields.Char(string='Item')
+    # item = fields.Char(string='Item')
+    product_id = fields.Many2one('product.product', string='Item')
+    product_tmpl_id = fields.Many2one('product.template', string='Template',
+                                      related='product_id.product_tmpl_id')
     shift = fields.Float(string='Shift')
     shift_price = fields.Float(string='Shift Price')
     daytime = fields.Float(string='Daytime')
