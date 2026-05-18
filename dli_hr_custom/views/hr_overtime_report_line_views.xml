@@ -15,7 +15,7 @@
                     required="parent.show_daytime_fields"/>
                 <field name="daytime_price" column_invisible="not parent.show_daytime_fields"
                     required="parent.show_daytime_fields"/>
-                <field name="warehouse"/>
+                <field name="warehouse" sum="Total Warehouse"/>
                 <field name="amount" sum="Total Amount"/>
             </list>
         </field>

@@ -15,7 +15,7 @@ class HrOvertimeReportLine(models.Model):
     shift_price = fields.Float(string='Shift Price')
     daytime = fields.Float(string='Daytime')
     daytime_price = fields.Float(string='Daytime Price')
-    warehouse = fields.Char(string='Warehouse')
+    warehouse = fields.Float(string='Warehouse')
     amount = fields.Float(string='Amount', compute='_compute_amount', store=True)
 
     @api.depends('shift_price', 'daytime_price')
