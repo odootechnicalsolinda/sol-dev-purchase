@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_administration_fee_view_list" model="ir.ui.view">
+        <field name="name">hr.administration.fee.view.list</field>
+        <field name="model">hr.administration.fee</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="value" string="%"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="hr_administration_fee_view_form" model="ir.ui.view">
+        <field name="name">hr.administration.fee.view.form</field>
+        <field name="model">hr.administration.fee</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name" required="True"/>
+                        <field name="value" string="%" required="True"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="hr_administration_fee_action" model="ir.actions.act_window">
+        <field name="name">Administration Fee</field>
+        <field name="res_model">hr.administration.fee</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[]</field>
+        <field name="context">{}</field>
+    </record>
+
+    <menuitem
+        id="hr_administration_fee_menu"
+        name="Administration Fee"
+        action="hr_administration_fee_action"
+        parent="hr.menu_config_employee"
+        sequence="99"/>
+
+</odoo>

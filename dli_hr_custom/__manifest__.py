@@ -28,6 +28,7 @@
 
         # 'views/views.xml',
         'views/hr_site_location_views.xml',
+        'views/hr_administration_fee_views.xml',
         'views/hr_overtime_report_views.xml',
         'views/hr_overtime_report_line_views.xml',
 
