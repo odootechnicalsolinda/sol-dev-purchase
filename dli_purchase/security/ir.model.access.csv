@@ -1,2 +1,3 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_purchase_order_rfq_source_wizard,purchase.order.rfq.source.wizard,model_purchase_order_rfq_source_wizard,purchase.group_purchase_user,1,1,1,0
+access_purchase_order_po_source_wizard,purchase.order.po.source.wizard,model_purchase_order_po_source_wizard,purchase.group_purchase_user,1,1,1,0
