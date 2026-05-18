@@ -1,4 +1,5 @@
 from odoo import models, fields, api
+from odoo.exceptions import ValidationError
 
 
 class HrOvertimeReportLine(models.Model):
@@ -17,6 +18,19 @@ class HrOvertimeReportLine(models.Model):
     daytime_price = fields.Float(string='Daytime Price')
     warehouse = fields.Float(string='Warehouse')
     amount = fields.Float(string='Amount', compute='_compute_amount', store=True)
+
+    @api.constrains('shift', 'shift_price')
+    def _constrains_float_fields(self):
+        for rec in self:
+            if rec.shift == 0.0:
+                raise ValidationError('Must fill Shift!')
+            if rec.shift_price == 0.0:
+                raise ValidationError('Must fill Shift Price field!')
+            if rec.report_id.show_daytime_fields:
+                if rec.daytime == 0.0:
+                    raise ValidationError('Must fill Daytime!')
+                if rec.daytime_price == 0.0:
+                    raise ValidationError('Must fill Daytime Price field!')
 
     @api.depends('shift_price', 'daytime_price')
     def _compute_amount(self):
