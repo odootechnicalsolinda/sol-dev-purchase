@@ -38,6 +38,31 @@ class HrOvertimeReport(models.Model):
         ('approved', 'Approved')
     ], default='draft', string='Status')
 
+    # ----------------------------------------------------------------
+    # Server-side write protection
+    # ----------------------------------------------------------------
+
+    def _check_user_can_write(self):
+        """Raise if the current user (non-manager/admin) tries to edit
+        a record that is no longer in draft state."""
+        is_manager = self.env.user.has_group('dli_hr_custom.group_overtime_manager')
+        is_admin = self.env.user.has_group('dli_hr_custom.group_overtime_admin')
+        if is_manager or is_admin:
+            return
+        # User group: only draft records are editable
+        for rec in self:
+            if rec.state != 'draft':
+                raise UserError(
+                    "You can only edit overtime records that are in Draft state. "
+                    "Record '%s' is currently '%s'." % (rec.name, rec.state)
+                )
+
+    def write(self, vals):
+        # Skip state-change writes triggered by approve/invoice actions
+        if set(vals.keys()) != {'state'}:
+            self._check_user_can_write()
+        return super().write(vals)
+
     @api.depends('fee_id', 'fee_value', 'line_ids.amount')
     def _compute_totals(self):
         for reg in self:
@@ -47,9 +72,14 @@ class HrOvertimeReport(models.Model):
             reg.total_paid = total + reg.admin_fee
 
     def action_approve(self):
+        if not self.env.user.has_group('dli_hr_custom.group_overtime_manager'):
+            raise UserError("Only Managers or Administrators can approve overtime reports.")
         self.write({'state': 'approved'})
 
     def action_create_invoice(self):
+        if not self.env.user.has_group('dli_hr_custom.group_overtime_manager'):
+            raise UserError("Only Managers or Administrators can create invoices.")
+
         # Logika pembuatan vendor bill atau customer invoice (account.move)
 
         self.ensure_one()

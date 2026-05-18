@@ -24,7 +24,9 @@
 
     # always loaded
     'data': [
+        'security/res_groups.xml',
         'security/ir.model.access.csv',
+        'security/record_rules.xml',
 
         # 'views/views.xml',
         'views/hr_site_location_views.xml',

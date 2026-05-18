@@ -1,5 +1,17 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_dli_hr_custom_hr_site_location_user,dli_hr_custom.hr_site_location user,model_hr_site_location,base.group_user,1,1,1,1
-access_dli_hr_custom_hr_administration_fee_user,dli_hr_custom.hr_administration_fee user,model_hr_administration_fee,base.group_user,1,1,1,1
-access_dli_hr_custom_hr_overtime_report_user,dli_hr_custom.hr_overtime_report user,model_hr_overtime_report,base.group_user,1,1,1,1
-access_dli_hr_custom_hr_overtime_report_line_user,dli_hr_custom.hr_overtime_report_line user,model_hr_overtime_report_line,base.group_user,1,1,1,1
+
+access_site_location_user,site.location user,model_hr_site_location,dli_hr_custom.group_overtime_user,1,0,0,0
+access_site_location_manager,site.location manager,model_hr_site_location,dli_hr_custom.group_overtime_manager,1,1,1,0
+access_site_location_admin,site.location admin,model_hr_site_location,dli_hr_custom.group_overtime_admin,1,1,1,1
+
+access_administration_fee_user,site.location user,model_hr_administration_fee,dli_hr_custom.group_overtime_user,1,0,0,0
+access_administration_fee_manager,site.location manager,model_hr_administration_fee,dli_hr_custom.group_overtime_manager,1,1,1,0
+access_administration_fee_admin,site.location admin,model_hr_administration_fee,dli_hr_custom.group_overtime_admin,1,1,1,1
+
+access_overtime_report_user,overtime.report user,model_hr_overtime_report,dli_hr_custom.group_overtime_user,1,1,1,0
+access_overtime_report_manager,overtime.report manager,model_hr_overtime_report,dli_hr_custom.group_overtime_manager,1,1,1,0
+access_overtime_report_admin,overtime.report admin,model_hr_overtime_report,dli_hr_custom.group_overtime_admin,1,1,1,1
+
+access_overtime_line_user,overtime.report.line user,model_hr_overtime_report_line,dli_hr_custom.group_overtime_user,1,1,1,0
+access_overtime_line_manager,overtime.report.line manager,model_hr_overtime_report_line,dli_hr_custom.group_overtime_manager,1,1,1,0
+access_overtime_line_admin,overtime.report.line admin,model_hr_overtime_report_line,dli_hr_custom.group_overtime_admin,1,1,1,1

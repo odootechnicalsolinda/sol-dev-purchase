@@ -41,6 +41,7 @@
         name="Site Location"
         action="hr_site_location_action"
         parent="hr.menu_config_employee"
-        sequence="99"/>
+        sequence="99"
+        groups="dli_hr_custom.group_overtime_manager"/>
 
 </odoo>

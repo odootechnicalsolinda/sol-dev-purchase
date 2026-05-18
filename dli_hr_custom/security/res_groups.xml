@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         Module Category
+    ============================================================ -->
+    <!-- <record id="module_category_dli_hr_custom" model="ir.module.category">
+        <field name="name">DLI HR Custom</field>
+        <field name="description">PT. Dia Logistics Indonesia HR Access Groups</field>
+        <field name="sequence">10</field>
+    </record> -->
+    <record id="privilege_dli_hr_custom_overtime" model="res.groups.privilege">
+        <field name="name">Overtime</field>
+        <!-- <field name="module_id" ref="base.module_dli_hr_custom"/> -->
+    </record>
+
+    <!-- ============================================================
+         Groups
+    ============================================================ -->
+
+    <!-- User: read/create/update own draft records only -->
+    <record id="group_overtime_user" model="res.groups">
+        <field name="name">User</field>
+        <!-- <field name="category_id" ref="module_category_dli_hr_custom"/> -->
+        <field name="privilege_id" ref="privilege_dli_hr_custom_overtime"/>
+        <field name="comment">Can read, create, and update own draft overtime records. Read-only on site locations.</field>
+    </record>
+
+    <!-- Manager: full CRUD on all records, can approve and create invoice -->
+    <record id="group_overtime_manager" model="res.groups">
+        <field name="name">Manager</field>
+        <!-- <field name="category_id" ref="module_category_dli_hr_custom"/> -->
+        <field name="privilege_id" ref="privilege_dli_hr_custom_overtime"/>
+        <field name="implied_ids" eval="[(4, ref('group_overtime_user'))]"/>
+        <field name="comment">Can read, create, and update all overtime records (if not invoiced). Can approve and create invoices. Full access to site locations.</field>
+    </record>
+
+    <!-- Admin: full administrator access -->
+    <record id="group_overtime_admin" model="res.groups">
+        <field name="name">Administrator</field>
+        <!-- <field name="category_id" ref="module_category_dli_hr_custom"/> -->
+        <field name="privilege_id" ref="privilege_dli_hr_custom_overtime"/>
+        <field name="implied_ids" eval="[(4, ref('group_overtime_manager'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_admin')), (4, ref('base.user_root'))]"/>
+        <field name="comment">Full administrator access to all overtime features.</field>
+    </record>
+
+</odoo>

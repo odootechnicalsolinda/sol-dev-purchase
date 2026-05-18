@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         Record Rules — hr.overtime.report
+    ============================================================ -->
+
+    <!-- USER: can only see their own records -->
+    <record id="rule_overtime_report_user_own" model="ir.rule">
+        <field name="name">Overtime Report: User sees own records only</field>
+        <field name="model_id" ref="model_hr_overtime_report"/>
+        <field name="groups" eval="[(4, ref('group_overtime_user'))]"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- USER: can only write to draft records (server-side block) -->
+    <record id="rule_overtime_report_user_draft_only" model="ir.rule">
+        <field name="name">Overtime Report: User can only edit draft records</field>
+        <field name="model_id" ref="model_hr_overtime_report"/>
+        <field name="groups" eval="[(4, ref('group_overtime_user'))]"/>
+        <field name="domain_force">[('state', '=', 'draft')]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- MANAGER: can see and edit all records that are not invoiced -->
+    <record id="rule_overtime_report_manager_all" model="ir.rule">
+        <field name="name">Overtime Report: Manager sees all records</field>
+        <field name="model_id" ref="model_hr_overtime_report"/>
+        <field name="groups" eval="[(4, ref('group_overtime_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- MANAGER: can only write to non-invoiced records -->
+    <record id="rule_overtime_report_manager_not_invoiced" model="ir.rule">
+        <field name="name">Overtime Report: Manager cannot edit invoiced records</field>
+        <field name="model_id" ref="model_hr_overtime_report"/>
+        <field name="groups" eval="[(4, ref('group_overtime_manager'))]"/>
+        <field name="domain_force">[('state', '!=', 'invoiced')]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- ADMIN: unrestricted access -->
+    <record id="rule_overtime_report_admin_all" model="ir.rule">
+        <field name="name">Overtime Report: Admin full access</field>
+        <field name="model_id" ref="model_hr_overtime_report"/>
+        <field name="groups" eval="[(4, ref('group_overtime_admin'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!-- ============================================================
+         Record Rules — hr.overtime.report.line
+    ============================================================ -->
+
+    <!-- USER: can only see lines belonging to their own reports -->
+    <record id="rule_overtime_line_user_own" model="ir.rule">
+        <field name="name">Overtime Line: User sees own report lines only</field>
+        <field name="model_id" ref="model_hr_overtime_report_line"/>
+        <field name="groups" eval="[(4, ref('group_overtime_user'))]"/>
+        <field name="domain_force">[('report_id.create_uid', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- USER: can only write lines whose parent report is draft -->
+    <record id="rule_overtime_line_user_draft_only" model="ir.rule">
+        <field name="name">Overtime Line: User can only edit lines of draft reports</field>
+        <field name="model_id" ref="model_hr_overtime_report_line"/>
+        <field name="groups" eval="[(4, ref('group_overtime_user'))]"/>
+        <field name="domain_force">[('report_id.state', '=', 'draft')]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- MANAGER: can see and edit all lines not in invoiced reports -->
+    <record id="rule_overtime_line_manager_all" model="ir.rule">
+        <field name="name">Overtime Line: Manager sees all lines</field>
+        <field name="model_id" ref="model_hr_overtime_report_line"/>
+        <field name="groups" eval="[(4, ref('group_overtime_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- MANAGER: cannot write lines of invoiced reports -->
+    <record id="rule_overtime_line_manager_not_invoiced" model="ir.rule">
+        <field name="name">Overtime Line: Manager cannot edit lines of invoiced reports</field>
+        <field name="model_id" ref="model_hr_overtime_report_line"/>
+        <field name="groups" eval="[(4, ref('group_overtime_manager'))]"/>
+        <field name="domain_force">[('report_id.state', '!=', 'invoiced')]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- ADMIN: unrestricted line access -->
+    <record id="rule_overtime_line_admin_all" model="ir.rule">
+        <field name="name">Overtime Line: Admin full access</field>
+        <field name="model_id" ref="model_hr_overtime_report_line"/>
+        <field name="groups" eval="[(4, ref('group_overtime_admin'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+</odoo>

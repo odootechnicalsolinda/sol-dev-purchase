@@ -10,7 +10,11 @@
                 <field name="month"/>
                 <field name="site_id"/>
                 <field name="partner_id"/>
-                <field name="state"/>
+                <field name="admin_fee"/>
+                <field name="total_paid"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'approved'"
+                       decoration-info="state == 'draft'"/>
             </list>
         </field>
     </record>
@@ -22,27 +26,29 @@
             <form>
                 <header>
                     <button name="action_approve" string="Approve" type="object"
-                            class="oe_highlight" invisible="state != 'draft'"/>
+                            class="oe_highlight" invisible="state != 'draft'"
+                            groups="dli_hr_custom.group_overtime_manager"/>
                     <button name="action_create_invoice" string="Create Invoice" type="object"
-                            invisible="state != 'approved'"/>
+                            invisible="state != 'approved'"
+                            groups="dli_hr_custom.group_overtime_manager"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
                     <group>
                         <group>
-                            <field name="name" required="True"/>
-                            <field name="site_id" widget="selection" required="True"/>
-                            <field name="show_daytime_fields" invisible="True"/>
+                            <field name="name" required="True" readonly="state != 'draft'"/>
+                            <field name="site_id" widget="selection" required="True" readonly="state != 'draft'"/>
+                            <field name="show_daytime_fields" invisible="True" readonly="state != 'draft'"/>
                         </group>
                         <group>
-                            <field name="month" required="True"/>
-                            <field name="partner_id" widget="selection" required="True"/>
-                            <field name="fee_id" widget="selection" required="True"/>
+                            <field name="month" required="True" readonly="state != 'draft'"/>
+                            <field name="partner_id" widget="selection" required="True" readonly="state != 'draft'"/>
+                            <field name="fee_id" widget="selection" required="True" readonly="state != 'draft'"/>
                         </group>
                     </group>
                     <notebook>
                         <page string="Overtime Details">
-                            <field name="line_ids"/>
+                            <field name="line_ids" readonly="state not in ('draft', 'approved')"/>
                             <group class="oe_subtotal_footer oe_right">
                                 <field name="total_amount"/>
                                 <div class="oe_inline" invisible="not fee_id">
@@ -74,6 +80,7 @@
         name="Overtime"
         action="hr_overtime_action"
         parent="hr.menu_hr_root"
-        sequence="10"/>
+        sequence="10"
+        groups="dli_hr_custom.group_overtime_user"/>
 
 </odoo>
