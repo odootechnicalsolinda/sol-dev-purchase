@@ -34,6 +34,30 @@ class PurchaseOrder(models.Model):
         string="Generated Purchase Order Count",
         compute="_compute_generated_purchase_order_count",
     )
+    po_source_order_ids = fields.Many2many(
+        comodel_name="purchase.order",
+        relation="purchase_order_po_source_rel",
+        column1="purchase_order_id",
+        column2="po_source_id",
+        string="Source POs",
+        help="Purchase Orders that were used as source documents for this RFQ.",
+    )
+    po_source_order_count = fields.Integer(
+        string="Source PO Count",
+        compute="_compute_po_source_order_count",
+    )
+    generated_rfq_ids = fields.Many2many(
+        comodel_name="purchase.order",
+        relation="purchase_order_po_source_rel",
+        column1="po_source_id",
+        column2="purchase_order_id",
+        string="Generated RFQs",
+        help="RFQs generated from this Purchase Order.",
+    )
+    generated_rfq_count = fields.Integer(
+        string="Generated RFQ Count",
+        compute="_compute_generated_rfq_count",
+    )
     is_isolate = fields.Boolean(
         string="Isolate RFQ",
         default=True,
@@ -53,6 +77,16 @@ class PurchaseOrder(models.Model):
     def _compute_generated_purchase_order_count(self):
         for order in self:
             order.generated_purchase_order_count = len(order.generated_purchase_order_ids)
+
+    @api.depends("po_source_order_ids")
+    def _compute_po_source_order_count(self):
+        for order in self:
+            order.po_source_order_count = len(order.po_source_order_ids)
+
+    @api.depends("generated_rfq_ids")
+    def _compute_generated_rfq_count(self):
+        for order in self:
+            order.generated_rfq_count = len(order.generated_rfq_ids)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -86,6 +120,22 @@ class PurchaseOrder(models.Model):
             action_xml_id="purchase.purchase_form_action",
         )
 
+    def action_view_source_pos(self):
+        self.ensure_one()
+        return self._get_related_purchase_order_action(
+            name=_("Source POs"),
+            orders=self.po_source_order_ids,
+            action_xml_id="purchase.purchase_form_action",
+        )
+
+    def action_view_generated_rfqs(self):
+        self.ensure_one()
+        return self._get_related_purchase_order_action(
+            name=_("Generated RFQs"),
+            orders=self.generated_rfq_ids,
+            action_xml_id="purchase.purchase_rfq",
+        )
+
     def _get_related_purchase_order_action(self, name, orders, action_xml_id):
         action = self.env["ir.actions.actions"]._for_xml_id(action_xml_id)
         action["name"] = name
@@ -116,6 +166,30 @@ class PurchaseOrder(models.Model):
             "name": _("Create Purchase Order from RFQ Sources"),
             "type": "ir.actions.act_window",
             "res_model": "purchase.order.rfq.source.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {
+                "active_ids": orders.ids,
+                "active_model": "purchase.order",
+            },
+        }
+
+    def action_create_rfq_from_po_sources(self):
+        """Create RFQ directly for one PO, or open wizard for multiple PO sources."""
+        orders = self.browse(self.env.context.get("active_ids", []))
+        if not orders:
+            raise UserError(_("Please select at least 1 Purchase Order as source document."))
+        if len(orders) == 1:
+            new_rfq = orders._create_rfq_from_po_sources()
+            return self._get_related_purchase_order_action(
+                name=_("RFQ"),
+                orders=new_rfq,
+                action_xml_id="purchase.purchase_rfq",
+            )
+        return {
+            "name": _("Create RFQ from PO Sources"),
+            "type": "ir.actions.act_window",
+            "res_model": "purchase.order.po.source.wizard",
             "view_mode": "form",
             "target": "new",
             "context": {
@@ -263,6 +337,106 @@ class PurchaseOrder(models.Model):
         return order_line_vals
 
     def _combine_rfq_source_notes(self):
+        return "\n".join(self.filtered("note").mapped("note")) or False
+
+    def _create_rfq_from_po_sources(self):
+        """Create one RFQ from one or multiple PO source(s)."""
+        self._validate_po_sources()
+        sources = self.filtered(lambda order: order.state == "purchase")
+        if not sources:
+            return self.env["purchase.order"]
+        return sources._copy_to_rfq_from_sources()
+
+    def _validate_po_sources(self, require_multiple=False):
+        if require_multiple and len(self) < 2:
+            raise UserError(_("Please select at least 2 Purchase Orders as source documents."))
+
+        invalid_state_orders = self.filtered(lambda order: order.state != "purchase")
+        if invalid_state_orders:
+            raise UserError(_(
+                "The following orders are not in Purchase Order state and cannot be used as sources:\n%s",
+                ", ".join(invalid_state_orders.mapped("name")),
+            ))
+
+        vendors = self.mapped("partner_id")
+        if len(vendors) > 1:
+            raise UserError(_(
+                "All selected PO Sources must belong to the same vendor.\nFound vendors: %s",
+                ", ".join(vendors.mapped("name")),
+            ))
+
+        for source in self:
+            error_msg = source._confirmation_error_message()
+            if error_msg:
+                raise UserError(error_msg)
+        self.order_line._validate_analytic_distribution()
+
+    def _copy_to_rfq_from_sources(self):
+        sources = self
+        base_order = sources[0]
+        if len(sources) == 1:
+            new_rfq = base_order.copy({
+                "state": "draft",
+                "name": "New",
+                "origin": base_order.name,
+                "date_approve": False,
+                "is_isolate": True,
+                "validity_date": False,
+                "po_source_order_ids": [fields.Command.set(base_order.ids)],
+            })
+        else:
+            new_rfq = self.env["purchase.order"].create(sources._prepare_rfq_from_sources_vals())
+            new_rfq.po_source_order_ids = [fields.Command.set(sources.ids)]
+
+        new_rfq.message_post(body=_(
+            "This RFQ was created from the following PO Sources: %s",
+            ", ".join(sources.mapped("name")),
+        ))
+        for source in sources:
+            source.message_post(body=_(
+                "RFQ %s was created from this PO Source.",
+                new_rfq.name,
+            ))
+        return new_rfq
+
+    def _prepare_rfq_from_sources_vals(self):
+        sources = self
+        base_order = sources[0]
+        return {
+            "partner_id": base_order.partner_id.id,
+            "partner_ref": base_order.partner_ref,
+            "currency_id": base_order.currency_id.id,
+            "payment_term_id": base_order.payment_term_id.id,
+            "fiscal_position_id": base_order.fiscal_position_id.id,
+            "dest_address_id": base_order.dest_address_id.id,
+            "company_id": base_order.company_id.id,
+            "user_id": base_order.user_id.id,
+            "is_isolate": True,
+            "note": sources._combine_po_source_notes(),
+            "origin": ", ".join(sources.mapped("name")),
+            "order_line": sources._prepare_rfq_lines_from_sources(),
+        }
+
+    def _prepare_rfq_lines_from_sources(self):
+        order_line_vals = []
+        sequence = 10
+        for source in self:
+            order_line_vals.append(fields.Command.create({
+                "display_type": "line_section",
+                "name": _("Source: %s", source.name),
+                "sequence": sequence,
+                "product_qty": 0.0,
+                "price_unit": 0.0,
+                "product_uom_id": False,
+                "date_planned": False,
+            }))
+            sequence += 1
+            for line in source.order_line:
+                order_line_vals.append(fields.Command.create(line._prepare_source_rfq_line_vals(sequence)))
+                sequence += 1
+        return order_line_vals
+
+    def _combine_po_source_notes(self):
         return "\n".join(self.filtered("note").mapped("note")) or False
 
     def action_close_expired(self):

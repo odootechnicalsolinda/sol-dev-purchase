@@ -1,6 +1,6 @@
 {
     "name": "Purchase (DLI)",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "category": "Purchase/Purchase",
     "summary": "RFQ Sources & Isolated Purchase Orders",
     "description": """
@@ -16,6 +16,7 @@
         "data/ir_sequence.xml",
         "data/ir_cron.xml",
         "wizard/purchase_order_rfq_source_wizard_views.xml",
+        "wizard/purchase_order_po_source_wizard_views.xml",
         "views/purchase_order_views.xml",
     ],
     "installable": True,
