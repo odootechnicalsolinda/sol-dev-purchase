@@ -32,6 +32,7 @@
                         <group>
                             <field name="name" required="True"/>
                             <field name="site_id" widget="selection" required="True"/>
+                            <field name="show_daytime_fields" invisible="True"/>
                         </group>
                         <group>
                             <field name="month" required="True"/>

@@ -17,6 +17,8 @@ class HrOvertimeReport(models.Model):
     partner_id = fields.Many2one('res.partner', string='Customer', required=True)
     line_ids = fields.One2many('hr.overtime.report.line', 'report_id', string='Overtime Lines')
 
+    show_daytime_fields = fields.Boolean('Show Daytime Fields', related='site_id.must_fill_daytime')
+
     total_amount = fields.Float(string='Total', compute='_compute_totals', store=True)
     admin_fee = fields.Float(string='Administration Fee (12.5%)', compute='_compute_totals', store=True)
     total_paid = fields.Float(string='Paid', compute='_compute_totals', store=True)
