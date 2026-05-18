@@ -11,8 +11,10 @@
                 <field name="product_tmpl_id" widget="selection" column_invisible="True"/>
                 <field name="shift"/>
                 <field name="shift_price"/>
-                <field name="daytime"/>
-                <field name="daytime_price"/>
+                <field name="daytime" column_invisible="not parent.show_daytime_fields"
+                    required="parent.show_daytime_fields"/>
+                <field name="daytime_price" column_invisible="not parent.show_daytime_fields"
+                    required="parent.show_daytime_fields"/>
                 <field name="warehouse"/>
                 <field name="amount" sum="Total Amount"/>
             </list>
