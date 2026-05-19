@@ -90,14 +90,14 @@ class HrOvertimeReport(models.Model):
         # 1. Tambahkan baris dari detail overtime
         for line in self.line_ids:
             invoice_lines.append((0, 0, {
-                'name': f"Overtime: {line.item} - {line.warehouse}",
+                'name': f"Overtime: {line.product_id.name if line.product_id else ''} - {line.warehouse}",
                 'quantity': 1,
                 'price_unit': line.amount,
             }))
 
         # 2. Tambahkan baris untuk Admin Fee
         invoice_lines.append((0, 0, {
-            'name': 'Administration Fee (12.5%)',
+            'name': f"{self.fee_name} ({self.fee_value}%)",
             'quantity': 1,
             'price_unit': self.admin_fee,
         }))
@@ -105,11 +105,11 @@ class HrOvertimeReport(models.Model):
         # Membuat record invoice (account.move)
         invoice = self.env['account.move'].create({
             'move_type': 'out_invoice', # Customer Invoice
-            'partner_id': self.customer_id.id,
+            'partner_id': self.partner_id.id,
             'invoice_date': fields.Date.today(),
             'invoice_line_ids': invoice_lines,
             # Field custom jika ingin mencatat referensi balik
-            'narration': f"Overtime Report for Month: {self.month}",
+            'narration': f"Overtime Report for Month: {dict(self._fields['month'].selection).get(self.month)}",
         })
 
         # Return action untuk membuka invoice yang baru dibuat
