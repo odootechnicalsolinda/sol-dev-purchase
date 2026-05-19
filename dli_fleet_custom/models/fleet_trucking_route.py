@@ -39,9 +39,18 @@ class FleetTruckingRoute(models.Model):
         currency_field='currency_id',
         help='Actual cost/vendor rate for this route.',
     )
+<<<<<<< HEAD
     supplier_partner_id = fields.Many2one('res.partner', string='Supplier Partner')
         # help='Name of the trucking vendor, e.g. "TAS SAMUDRA LOGISTIK".',
         # # Many2one → res.partner (type=supplier)
+=======
+    vendor_trucking = fields.Char(
+        string='Vendor Trucking',
+        help='Name of the trucking vendor, e.g. "TAS SAMUDRA LOGISTIK".',
+        # IDEA: replace with Many2one → res.partner (type=supplier)
+        # to enable proper vendor management and invoice matching.
+    )
+>>>>>>> 7215c0e ([ADD] dli_fleet_custom: master Routing Path)
     currency_id = fields.Many2one(
         'res.currency',
         string='Currency',
