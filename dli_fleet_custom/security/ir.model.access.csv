@@ -3,3 +3,4 @@ id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_dli_fleet_custom_fleet_truck_type_user,dli_fleet_custom.fleet_truck_type user,model_fleet_truck_type,base.group_user,1,1,1,1
 access_dli_fleet_custom_fleet_routing_path_user,dli_fleet_custom.fleet_routing_path user,model_fleet_routing_path,base.group_user,1,1,1,1
 access_dli_fleet_custom_fleet_trucking_route_user,dli_fleet_custom.fleet_trucking_route user,model_fleet_trucking_route,base.group_user,1,1,1,1
+access_dli_fleet_custom_fleet_daily_trucking_user,dli_fleet_custom.fleet_daily_trucking user,model_fleet_daily_trucking,base.group_user,1,1,1,1

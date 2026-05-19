@@ -4,3 +4,4 @@ from . import models
 from . import fleet_truck_type
 from . import fleet_routing_path
 from . import fleet_trucking_route
+from . import fleet_daily_trucking
