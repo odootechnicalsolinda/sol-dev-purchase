@@ -1,2 +1,3 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_dli_fleet_custom_dli_fleet_custom,dli_fleet_custom.dli_fleet_custom,model_dli_fleet_custom_dli_fleet_custom,base.group_user,1,1,1,1
+
+access_dli_fleet_custom_fleet_truck_type_user,dli_fleet_custom.fleet_truck_type user,model_fleet_truck_type,base.group_user,1,1,1,1
