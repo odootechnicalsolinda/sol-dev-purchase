@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="fleet_routing_path_view_list" model="ir.ui.view">
+        <field name="name">fleet.routing.path.view.list</field>
+        <field name="model">fleet.routing.path</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="departure"/>
+                <field name="destination"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fleet_routing_path_view_form" model="ir.ui.view">
+        <field name="name">fleet.routing.path.view.form</field>
+        <field name="model">fleet.routing.path</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name" required="True"/>
+                        <field name="departure" required="True"/>
+                        <field name="destination" required="True"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="fleet_routing_path_action" model="ir.actions.act_window">
+        <field name="name">Fleet Routing Path</field>
+        <field name="res_model">fleet.routing.path</field>
+        <field name="view_mode">list,form</field>
+        <!-- <field name="domain">[]</field> -->
+        <!-- <field name="context">{}</field> -->
+        <!-- <field name="help" type="html">
+
+        </field> -->
+    </record>
+
+    <menuitem
+        id="fleet_routing_path_menu"
+        name="Routing Path"
+        action="fleet_routing_path_action"
+        parent="fleet.fleet_vehicles_configuration"
+        sequence="40"/>
+        <!-- groups="groups_id" -->
+
+</odoo>

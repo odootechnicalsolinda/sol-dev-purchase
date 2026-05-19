@@ -2,3 +2,4 @@
 
 from . import models
 from . import fleet_truck_type
+from . import fleet_routing_path

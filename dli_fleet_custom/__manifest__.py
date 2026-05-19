@@ -28,6 +28,7 @@
 
         'views/views.xml',
         'views/fleet_truck_type_views.xml',
+        'views/fleet_routing_path_views.xml',
 
         'views/templates.xml',
     ],
