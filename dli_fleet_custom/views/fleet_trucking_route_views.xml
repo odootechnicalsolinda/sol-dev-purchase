@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="fleet_trucking_route_view_list" model="ir.ui.view">
+        <field name="name">fleet.trucking.route.view.list</field>
+        <field name="model">fleet.trucking.route</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="path_id" string="DESTINATION"/>
+                <field name="truck_type_id" string="TYPE"/>
+                <field name="customer_partner_id" string="CUST"/>
+                <field name="tariff" string="TARIFF"/>
+                <field name="cost" string="COST"/>
+                <field name="supplier_partner_id" string="VENDOR TRUCKING"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fleet_trucking_route_view_form" model="ir.ui.view">
+        <field name="name">fleet.trucking.route.view.form</field>
+        <field name="model">fleet.trucking.route</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="path_id" string="DESTINATION" widget="selection" required="True"/>
+                            <field name="truck_type_id" string="TYPE" widget="selection" required="True"/>
+                            <field name="customer_partner_id" string="CUST" widget="selection" required="True"
+                                domain="[('customer_rank', '&gt;', 0)]"/>
+                        </group>
+                        <group>
+                            <field name="supplier_partner_id" string="VENDOR TRUCKING" widget="selection" required="True"
+                                domain="[('supplier_rank', '&gt;', 0)]"/>
+                            <field name="cost" string="COST" required="True"/>
+                            <field name="tariff" string="TARIFF" required="True"/>
+                            <field name="currency_id" string="CURRENCY" widget="selection" invisible="True"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="fleet_trucking_route_action" model="ir.actions.act_window">
+        <field name="name">Fleet Trucking Route</field>
+        <field name="res_model">fleet.trucking.route</field>
+        <field name="view_mode">list,form</field>
+        <!-- <field name="domain">[]</field> -->
+        <!-- <field name="context">{}</field> -->
+        <!-- <field name="help" type="html">
+
+        </field> -->
+    </record>
+
+    <menuitem
+        id="fleet_trucking_route_menu"
+        name="Trucking Route"
+        action="fleet_trucking_route_action"
+        parent="dli_fleet_custom.fleet_activities_menu"
+        sequence="40"/>
+        <!-- groups="groups_id" -->
+
+</odoo>

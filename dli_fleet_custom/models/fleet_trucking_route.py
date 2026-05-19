@@ -4,36 +4,31 @@ from odoo import models, fields
 
 class FleetTruckingRoute(models.Model):
     """
-    Master data for trucking routes (destinations).
+    Master data for trucking routes.
     Each record defines one valid lane with its tariff and associated vendor.
 
-    Image reference: Image 1 — top form section (Destination, Type, Cust,
-    Vendor Trucking, Cost, Tariff) with a list below showing all routes.
+    Image reference: Image 1 — top form section
+        - Destination,
+        - Type, Cust,
+        - Vendor Trucking,
+        - Cost,
+        - Tariff
     """
-    _name = 'fleet.routing.master'
-    _description = 'Routing Master'
-    _rec_name = 'destination'
-    _order = 'destination'
+
+    _name = 'fleet.trucking.route'
+    _description = 'Fleet Trucking Route'
+    _rec_name = 'path_id'
+    _order = 'path_id'
 
     # ── Core fields ───────────────────────────────────────────────────────────
-    destination = fields.Char(
-        string='Destination',
-        required=True,
-        help='Route label, e.g. "MFI - DLI" or "DLI - MFI".',
-    )
-    type = fields.Char(
-        string='Type',
-        help='Equipment type, e.g. "40 FEET", "20 FEET".',
-        # IDEA: convert to Selection field once the full list of types is known,
-        # e.g. [('20ft','20 FEET'),('40ft','40 FEET'),('flatrack','FLATRACK')]
-    )
+    path_id = fields.Many2one('fleet.routing.path', string='Routing Path')
+        # help='Route label, e.g. "MFI - DLI" or "DLI - MFI".',
     truck_type_id = fields.Many2one('fleet.truck.type', string='Truck Type')
-    cust = fields.Char(
-        string='Customer (Cust)',
-        help='Customer code or short name associated with this route.',
-        # IDEA: replace with Many2one → res.partner (type=customer)
-        # once master customer data is available.
-    )
+        # help='Equipment type, e.g. "40 FEET", "20 FEET".',
+        # # e.g. [('20ft','20 FEET'),('40ft','40 FEET'),('flatrack','FLATRACK')]
+    customer_partner_id = fields.Many2one('res.partner', string='Customer Partner')
+        # help='Customer code or short name associated with this route.',
+        # # Many2one → res.partner (type=customer)
     tariff = fields.Monetary(
         string='Tariff',
         currency_field='currency_id',
@@ -44,12 +39,9 @@ class FleetTruckingRoute(models.Model):
         currency_field='currency_id',
         help='Actual cost/vendor rate for this route.',
     )
-    vendor_trucking = fields.Char(
-        string='Vendor Trucking',
-        help='Name of the trucking vendor, e.g. "TAS SAMUDRA LOGISTIK".',
-        # IDEA: replace with Many2one → res.partner (type=supplier)
-        # to enable proper vendor management and invoice matching.
-    )
+    supplier_partner_id = fields.Many2one('res.partner', string='Supplier Partner')
+        # help='Name of the trucking vendor, e.g. "TAS SAMUDRA LOGISTIK".',
+        # # Many2one → res.partner (type=supplier)
     currency_id = fields.Many2one(
         'res.currency',
         string='Currency',
