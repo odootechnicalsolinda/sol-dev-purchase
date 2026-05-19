@@ -1,26 +1,26 @@
 # -*- coding: utf-8 -*-
 {
-    'name': "dli_fleet_custom",
+    'name': "Fleet Custom (DLI)",
 
     'summary': """
-        Short (1 phrase/line) summary of the module's purpose, used as
-        subtitle on modules listing or apps.openerp.com""",
+        Fleet Custom Module logistics
+        PT. Dia Logistics Indonesia""",
 
     'description': """
-        Long description of module's purpose
+        Fleet Custom Module logistics PT. Dia Logistics Indonesia
     """,
 
-    'author': "My Company",
-    'website': "https://www.yourcompany.com",
+    'author': "PT. Dia Logistics Indonesia",
+    'website': "https://www.mclc.co.jp/english/corporate/overseas_group/indonesia/index.html",
 
     # Categories can be used to filter modules in modules listing
-    # Check https://github.com/odoo/odoo/blob/16.0/odoo/addons/base/data/ir_module_category_data.xml
+    # Check https://github.com/odoo/odoo/blob/19.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
-    'category': 'Uncategorized',
+    'category': 'Human Resources/Logistics',
     'version': '0.1',
 
     # any module necessary for this one to work correctly
-    'depends': ['base'],
+    'depends': ['base', 'fleet'],
 
     # always loaded
     'data': [
@@ -32,4 +32,6 @@
     'demo': [
         'demo/demo.xml',
     ],
+
+    'license': "LGPL-3",
 }
