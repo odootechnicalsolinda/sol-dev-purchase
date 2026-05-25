@@ -1,0 +1,25 @@
+<odoo>
+    <record id="view_order_form_goods_description" model="ir.ui.view">
+        <field name="name">sale.order.form.goods.description</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='other_information']" position="after">
+                <page string="Description Of Goods">
+                    <group>
+                        <field name="product_name"/>
+                        <field name="pol"/>
+                        <field name="pod"/>
+                        <field name="consignee_name"/>
+                        <field name="total_packaging"/>
+                        <field name="total_gw"/>
+                        <field name="total_volume"/>
+                        <field name="shipping_mark"/>
+                        <field name="equipment"/>
+                        <field name="shipper_name"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
