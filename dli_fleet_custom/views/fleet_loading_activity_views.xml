@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         LOADING ACTIVITY — Form View
+         Image 3: Header (Loading Activity, Type, Customer, Status, Month)
+                  + Tab Line table (Destination, Date, Cont Sequence, Driver,
+                    Vehicle No, New/Old Loading Bridge, Parking Start/Finish)
+    ════════════════════════════════════════════════════════════════════════ -->
+    <record id="view_loading_activity_form" model="ir.ui.view">
+        <field name="name">fleet.loading.activity.form</field>
+        <field name="model">fleet.loading.activity</field>
+        <field name="arch" type="xml">
+            <form string="Loading Activity">
+                <header>
+                    <!-- State bar mirrors the state selection -->
+                    <button name="action_reset_activity"
+                            invisible="state == 'draft'"
+                            string="Reset"
+                            type="object"/>
+                    <button name="action_confirm_activity"
+                            invisible="state != 'draft'"
+                            string="Confirm"
+                            type="object"
+                            class="oe_highlight"/>
+                    <button name="action_set_progress"
+                            invisible="state != 'confirmed'"
+                            string="Set In Progress"
+                            type="object"
+                            class="oe_highlight"/>
+                    <button name="action_set_done"
+                            invisible="state != 'in_progress'"
+                            string="Done"
+                            type="object"
+                            class="oe_highlight"/>
+                    <button name="action_cancel_activity"
+                            invisible="state != 'done'"
+                            string="Cancel"
+                            type="object"/>
+                    <!-- State buttons: simple manual progression for now.
+                         IDEA: add server actions / workflow methods later. -->
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirmed,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+
+                    <!-- ── Header fields ── -->
+                    <group>
+                        <group string="Main Info">
+                            <field name="loading_activity_type" string="Loading Activity"/>
+                            <field name="truck_type_id" widget="selection"/>
+                        </group>
+                        <group string="Other Info">
+                            <field name="partner_id" widget="selection"/>
+                            <field name="month"/>
+                        </group>
+                    </group>
+
+                    <!-- ── Tab Line ── -->
+                    <notebook>
+                        <page string="Tab Line">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="path_id" widget="selection"/>
+                                    <field name="date"/>
+                                    <field name="container_sequence"/>
+                                    <field name="driver"/>
+                                    <field name="vehicle_number"/>
+                                    <field name="loading_bridge"/>
+                                    <field name="container_parking_start"/>
+                                    <field name="container_parking_finish"/>
+                                    <field name="container_parking_duration" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes">
+                            <field name="notes" placeholder="Additional notes…"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <!-- Chatter -->
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         LOADING ACTIVITY — List View
+    ════════════════════════════════════════════════════════════════════════ -->
+    <record id="view_loading_activity_list" model="ir.ui.view">
+        <field name="name">fleet.loading.activity.list</field>
+        <field name="model">fleet.loading.activity</field>
+        <field name="arch" type="xml">
+            <list string="Loading Activity"
+                  decoration-success="state == 'done'"
+                  decoration-info="state == 'confirmed'"
+                  decoration-warning="state == 'in_progress'"
+                  decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="loading_activity_type" string="Activity"/>
+                <field name="truck_type_id"/>
+                <field name="partner_id"/>
+                <field name="month"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'done'"
+                       decoration-info="state in ('draft','confirmed')"
+                       decoration-warning="state == 'in_progress'"
+                       decoration-danger="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         LOADING ACTIVITY — Search View
+    ════════════════════════════════════════════════════════════════════════ -->
+    <record id="view_loading_activity_search" model="ir.ui.view">
+        <field name="name">fleet.loading.activity.search</field>
+        <field name="model">fleet.loading.activity</field>
+        <field name="arch" type="xml">
+            <search string="Search Loading Activity">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="month"/>
+                <field name="truck_type_id"/>
+                <separator/>
+                <filter string="Draft"       name="draft"       domain="[('state','=','draft')]"/>
+                <filter string="Confirmed"   name="confirmed"   domain="[('state','=','confirmed')]"/>
+                <filter string="In Progress" name="in_progress" domain="[('state','=','in_progress')]"/>
+                <filter string="Done"        name="done"        domain="[('state','=','done')]"/>
+                <filter string="Cancelled"   name="cancelled"   domain="[('state','=','cancelled')]"/>
+                <separator/>
+                <filter string="Loading Only"   name="loading"
+                        domain="[('loading_activity_type','=','loading')]"/>
+                <filter string="Unloading Only" name="unloading"
+                        domain="[('loading_activity_type','=','unloading')]"/>
+                <!-- <group expand="0" string="Group By">
+                    <filter string="Status"   name="group_state"    context="{'group_by':'state'}"/>
+                    <filter string="Customer" name="group_customer"  context="{'group_by':'partner_id'}"/>
+                    <filter string="Month"    name="group_month"     context="{'group_by':'month'}"/>
+                    <filter string="Activity Type" name="group_type" context="{'group_by':'loading_activity_type'}"/>
+                </group> -->
+            </search>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         LOADING ACTIVITY — Action
+    ════════════════════════════════════════════════════════════════════════ -->
+    <record id="action_loading_activity" model="ir.actions.act_window">
+        <field name="name">Loading Activity</field>
+        <field name="res_model">fleet.loading.activity</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_loading_activity_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_loading_activity_form')}),
+        ]"/>
+        <field name="search_view_id" ref="view_loading_activity_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No loading activities recorded yet
+            </p>
+            <p>Create a new loading or unloading activity session here.</p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_fleet_loading_activity"
+        name="Loading Activity"
+        parent="dli_fleet_custom.fleet_activities_menu"
+        action="action_loading_activity"
+        sequence="50"
+    />
+
+</odoo>
