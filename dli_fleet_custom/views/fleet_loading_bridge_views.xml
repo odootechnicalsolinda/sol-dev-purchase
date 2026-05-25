@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         LOADING BRIDGE — Form View
+         Image 5: Bridge name, Loading Price, Unloading Price
+                  + validity dates and active toggle added for better UX
+    ════════════════════════════════════════════════════════════════════════ -->
+    <record id="view_fleet_loading_bridge_form" model="ir.ui.view">
+        <field name="name">fleet.loading.bridge.form</field>
+        <field name="model">fleet.loading.bridge</field>
+        <field name="arch" type="xml">
+            <form string="Form Loading Bridge">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name" string="Bridge Name / Reference" />
+                        <h1>
+                            <field name="name" placeholder="Bridge Name / Reference" required="True"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Price">
+                            <field name="currency_id"/>
+                            <field name="loading_price"/>
+                            <field name="unloading_price"/>
+                        </group>
+                        <group string="Validity">
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+
+                    <group string="Extras">
+                        <field name="notes" placeholder="Additional notes..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         LOADING BRIDGE — List View  (mirrors Image 5 table)
+    ════════════════════════════════════════════════════════════════════════ -->
+    <record id="view_fleet_loading_bridge_list" model="ir.ui.view">
+        <field name="name">fleet.loading.bridge.list</field>
+        <field name="model">fleet.loading.bridge</field>
+        <field name="arch" type="xml">
+            <list string="List Loading Bridge">
+                <field name="name"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="loading_price"   string="Loading Price"/>
+                <field name="unloading_price" string="Unloading Price"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         LOADING BRIDGE — Search View
+    ════════════════════════════════════════════════════════════════════════ -->
+    <record id="view_fleet_loading_bridge_search" model="ir.ui.view">
+        <field name="name">fleet.loading.bridge.search</field>
+        <field name="model">fleet.loading.bridge</field>
+        <field name="arch" type="xml">
+            <search string="Search Loading Bridge">
+                <field name="name"/>
+                <separator/>
+                <filter string="Active"   name="active"   domain="[('active','=',True)]"/>
+                <filter string="Archived" name="archived" domain="[('active','=',False)]"/>
+                <filter string="Currently Valid" name="valid_now"
+                        domain="[
+                            '|',('date_from','=',False),
+                            ('date_from','&lt;=', context_today().strftime('%Y-%m-%d')),
+                            '|',('date_to','=',False),
+                            ('date_to','&gt;=', context_today().strftime('%Y-%m-%d'))
+                        ]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         LOADING BRIDGE — Action
+    ════════════════════════════════════════════════════════════════════════ -->
+    <record id="action_fleet_loading_bridge" model="ir.actions.act_window">
+        <field name="name">Fleet Loading Bridge</field>
+        <field name="res_model">fleet.loading.bridge</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_fleet_loading_bridge_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_fleet_loading_bridge_form')}),
+        ]"/>
+        <field name="search_view_id" ref="view_fleet_loading_bridge_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No loading bridge rates defined yet
+            </p>
+            <p>
+                Define loading and unloading rates per bridge here.
+                Multiple rate records are supported.
+            </p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_fleet_loading_bridge"
+        name="Loading Bridge"
+        parent="dli_fleet_custom.fleet_activities_menu"
+        action="action_fleet_loading_bridge"
+        sequence="50"
+    />
+
+</odoo>
