@@ -7,3 +7,4 @@ from . import fleet_trucking_route
 from . import fleet_daily_trucking
 from . import fleet_loading_activity
 from . import fleet_loading_activity_line
+from . import fleet_truck_chassis

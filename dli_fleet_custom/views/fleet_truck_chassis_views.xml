@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         CHASSIS MASTER — Form View
+         Image 4: Chasis, Container No, Customer, Start Date, End Date,
+                  Status, Quantity Days, Daily Rate, Unit Price
+    ════════════════════════════════════════════════════════════════════════ -->
+    <record id="view_fleet_truck_chassis_form" model="ir.ui.view">
+        <field name="name">fleet.truck.chassis.form</field>
+        <field name="model">fleet.truck.chassis</field>
+        <field name="arch" type="xml">
+            <form string="Truck Chassis">
+                <header>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="active,returned,on_hold,broken,lost"
+                           required="True" readonly="True"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="chassis" string="Chassis Name" />
+                        <h1>
+                            <field name="chassis" placeholder="Chassis Name..." required="1"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Identification">
+                            <field name="container_number"/>
+                            <field name="partner_id"/>
+                            <field name="status"/>
+                        </group>
+                        <group string="Status &amp; Period">
+                            <field name="start_date"/>
+                            <field name="finish_date"/>
+                        </group>
+                    </group>
+
+                    <group string="Rental Rate">
+                        <group>
+                            <field name="currency_id"/>
+                            <field name="daily_rate"/>
+                        </group>
+                        <group>
+                            <field name="quantity_days"/>
+                            <field name="unit_price"/>
+                        </group>
+                    </group>
+
+                    <group string="Extra Note">
+                        <field name="notes" placeholder="Additional notes..."/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         CHASSIS MASTER — List View
+    ════════════════════════════════════════════════════════════════════════ -->
+    <record id="view_fleet_truck_chassis_list" model="ir.ui.view">
+        <field name="name">fleet.truck.chassis.list</field>
+        <field name="model">fleet.truck.chassis</field>
+        <field name="arch" type="xml">
+            <list string="Truck Chassis">
+                <field name="chassis"/>
+                <field name="container_number"/>
+                <field name="partner_id"/>
+                <field name="status"/>
+                <field name="start_date"/>
+                <field name="finish_date"/>
+                <field name="quantity_days"/>
+                <field name="daily_rate"/>
+                <field name="unit_price"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         CHASSIS MASTER — Search View
+    ════════════════════════════════════════════════════════════════════════ -->
+    <record id="view_fleet_truck_chassis_search" model="ir.ui.view">
+        <field name="name">fleet.truck.chassis.search</field>
+        <field name="model">fleet.truck.chassis</field>
+        <field name="arch" type="xml">
+            <search string="Search Truck Chassis">
+                <field name="chassis"/>
+                <field name="container_number"/>
+                <field name="partner_id"/>
+                <field name="status"/>
+                <separator/>
+                <filter string="Active Rentals" name="active_rentals"
+                        domain="[('finish_date','&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter string="Expired Rentals" name="expired_rentals"
+                        domain="[('finish_date','&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <!-- <group expand="0" string="Group By">
+                    <filter string="Customer" name="group_customer" context="{'group_by':'customer'}"/>
+                    <filter string="Status"   name="group_status"   context="{'group_by':'status'}"/>
+                </group> -->
+            </search>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         CHASSIS MASTER — Action
+    ════════════════════════════════════════════════════════════════════════ -->
+    <record id="action_fleet_truck_chassis" model="ir.actions.act_window">
+        <field name="name">Fleet Truck Chassis</field>
+        <field name="res_model">fleet.truck.chassis</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_fleet_truck_chassis_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_fleet_truck_chassis_form')}),
+        ]"/>
+        <field name="search_view_id" ref="view_fleet_truck_chassis_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No chassis records yet
+            </p>
+            <p>Define chassis rental records here.</p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_fleet_truck_chassis"
+        name="Truck Chassis"
+        parent="dli_fleet_custom.fleet_activities_menu"
+        action="action_fleet_truck_chassis"
+        sequence="50"
+    />
+
+</odoo>

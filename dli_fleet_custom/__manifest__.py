@@ -33,6 +33,7 @@
         'views/fleet_trucking_route_views.xml',
         'views/fleet_daily_trucking_views.xml',
         'views/fleet_loading_activity_views.xml',
+        'views/fleet_truck_chassis_views.xml',
 
         'views/templates.xml',
     ],
