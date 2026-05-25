@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ===================================================== -->
+    <!-- FORM VIEW -->
+    <!-- ===================================================== -->
+
+    <record id="view_purchase_order_form_inherit_dli_shipper"
+            model="ir.ui.view">
+
+        <field name="name">purchase.order.form.inherit.dli.shipper</field>
+
+        <field name="model">purchase.order</field>
+
+        <field name="inherit_id"
+               ref="purchase.purchase_order_form"/>
+
+        <field name="arch"
+               type="xml">
+
+            <!-- TYPE + REFERENCE SO + Department -->
+            <xpath expr="//field[@name='partner_ref']"
+                   position="after">
+
+                <!-- DEPARTMENT -->
+                <field name="dli_department_id"
+                        options="{'no_create': True}"/>
+
+                <!-- TYPE -->
+                <field name="dli_type"
+                       widget="radio"
+                       options="{'horizontal': true}"
+                       invisible="dli_department_id != 10"/>
+
+                <!-- REFERENCE SO -->
+                <field name="dli_sale_order_ids"
+                       widget="many2many_tags"
+                       options="{'no_create': True}"
+                       invisible="state != 'purchase' or not dli_department_id or dli_department_id != 10"/>
+
+            </xpath>
+
+            <!-- RIGHT SIDE -->
+            <xpath expr="//group/group[2]"
+                   position="inside">
+
+                <!-- TRUCKING -->
+                <field name="dli_shipper_name"
+                       invisible="dli_type != 'trucking'"/>
+
+                <field name="dli_pickup_address"
+                       invisible="dli_type != 'trucking'"/>
+
+                <field name="dli_consignee_name"
+                       invisible="dli_type != 'trucking'"/>
+
+                <field name="dli_delivery_address"
+                       invisible="dli_type != 'trucking'"/>
+
+                <!-- SHIPPING -->
+                <field name="dli_port_landing"
+                       invisible="dli_type != 'shipping'"/>
+
+                <field name="dli_port_destination"
+                       invisible="dli_type != 'shipping'"/>
+
+            </xpath>
+
+            <!-- REMARK -->
+            <xpath expr="//notebook"
+                   position="before">
+
+                <group col="1">
+
+                    <field name="dli_remark"
+                           placeholder="Input remark here..."
+                           nolabel="1"/>
+
+                </group>
+
+            </xpath>
+
+        </field>
+
+    </record>
+
+
+    <!-- ===================================================== -->
+    <!-- RFQ LIST VIEW -->
+    <!-- ===================================================== -->
+
+    <record id="view_purchase_order_tree_inherit_dli"
+            model="ir.ui.view">
+
+        <field name="name">purchase.order.tree.inherit.dli</field>
+
+        <field name="model">purchase.order</field>
+
+        <field name="inherit_id"
+               ref="purchase.purchase_order_kpis_tree"/>
+
+        <field name="arch"
+               type="xml">
+
+            <xpath expr="//field[@name='name']"
+                   position="before">
+
+                <field name="dli_department_id"
+                       optional="hide"/>
+
+                <field name="dli_type"
+                       optional="hide"/>
+
+                <field name="dli_shipper_name"
+                       optional="hide"/>
+
+                <field name="dli_consignee_name"
+                       optional="hide"/>
+
+                <field name="dli_delivery_address"
+                       optional="hide"/>
+
+                <field name="dli_port_landing"
+                       optional="hide"/>
+
+                <field name="dli_port_destination"
+                       optional="hide"/>
+
+                <field name="dli_remark"
+                       optional="hide"/>
+
+            </xpath>
+
+        </field>
+
+    </record>
+
+
+    <!-- ===================================================== -->
+    <!-- PO LIST VIEW -->
+    <!-- ===================================================== -->
+
+    <record id="view_purchase_order_tree_purchase_inherit_dli"
+            model="ir.ui.view">
+
+        <field name="name">purchase.order.tree.purchase.inherit.dli</field>
+
+        <field name="model">purchase.order</field>
+
+        <field name="inherit_id"
+               ref="purchase.purchase_order_view_tree"/>
+
+        <field name="arch"
+               type="xml">
+
+            <xpath expr="//field[@name='name']"
+                   position="before">
+
+                <field name="dli_department_id"
+                       optional="hide"/>
+
+                <field name="dli_type"
+                       optional="hide"/>
+
+                <field name="dli_sale_order_ids"
+                       optional="hide"/>
+
+                <field name="dli_shipper_name"
+                       optional="hide"/>
+
+                <field name="dli_shipper_name"
+                       optional="hide"/>
+
+                <field name="dli_consignee_name"
+                       optional="hide"/>
+
+                <field name="dli_delivery_address"
+                       optional="hide"/>
+
+                <field name="dli_port_landing"
+                       optional="hide"/>
+
+                <field name="dli_port_destination"
+                       optional="hide"/>
+
+                <field name="dli_remark"
+                       optional="hide"/>
+
+            </xpath>
+
+        </field>
+
+    </record>
+
+</odoo>
